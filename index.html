@@ -800,6 +800,50 @@ input[type="range"].elastic-on{box-shadow:0 0 16px rgba(255,110,199,.55),0 0 26p
   #topBar .top-script.revealed .ch,#wishScript.revealed .ch,#codeTitle .ctr{animation:none}
   #bottomDock button.magnet-return,#toolbar button.magnet-return{transition:none!important}
 }
+/* ===== 第十二轮 · 定制面板（颜色 / 粒子数量） =====
+   入口在顶栏 ⚙：粒子数量滑杆 + 树主色 / 点缀色 / 灯光色，改动实时生效。
+   面板走既有 .modal/.sheet 弹层（居中、限高滚动），不占底部胶囊、
+   不挡右侧工具栏；手机竖屏同样居中打开，内容纵向滚动可完成全部操作。 */
+#customModal .sheet{max-width:480px}
+.custom-sec{margin-top:18px}
+.custom-sec:first-of-type{margin-top:6px}
+.custom-sec h3{margin:0 0 4px;font-size:.98rem;color:var(--gold2);letter-spacing:.04em}
+.custom-sec .cap-note{font-size:.78rem;color:#aebfae;line-height:1.65;margin:.3em 0 0}
+#customCountVal{color:var(--gold2);font-weight:700;font-size:1.02rem}
+.count-scale{display:flex;justify-content:space-between;font-size:.7rem;color:#8fa3ad;margin-top:2px}
+.crow{display:flex;align-items:center;gap:9px;margin-top:11px;flex-wrap:wrap}
+.crow .cname{flex:0 0 4.4em;font-size:.92rem;color:var(--ink)}
+.crow .cname small{display:block;font-size:.68rem;color:#8fa3ad;line-height:1.3}
+#customModal input[type="color"]{width:52px;height:38px;min-height:38px;padding:2px;cursor:pointer;flex:none;
+  border:1px solid rgba(243,212,137,.45);border-radius:10px;background:rgba(8,20,36,.9)}
+#customModal input[type="color"]::-webkit-color-swatch-wrapper{padding:2px}
+#customModal input[type="color"]::-webkit-color-swatch{border:none;border-radius:7px}
+#customModal input[type="color"]::-moz-color-swatch{border:none;border-radius:7px}
+.swatches{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.swatch{width:27px;height:27px;min-height:27px;border-radius:50%;padding:0;flex:none;
+  border:2px solid rgba(255,255,255,.35);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.swatch.on{border-color:#fff6dc;box-shadow:0 0 0 2px rgba(255,243,207,.55),0 0 12px rgba(255,255,255,.35)}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.custom-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.custom-actions button{flex:1;min-height:2.7rem}
+/* 祝福导出区（定制面板内） */
+.bless-field{display:block;margin-top:11px;font-size:.9rem;color:var(--ink)}
+.bless-field small{display:block;font-size:.7rem;color:#8fa3ad;margin-top:1px}
+#blessTo,#blessText{width:100%;margin-top:6px;background:#0b1e30;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:.95rem;line-height:1.55}
+#blessText{resize:vertical;min-height:4.6em}
+#blessTo:focus,#blessText:focus{outline:2px solid rgba(255,233,168,.7);outline-offset:1px}
+.bless-warn{font-size:.8rem;line-height:1.7;color:#ffd9a8;background:rgba(120,70,10,.22);border:1px solid rgba(246,196,83,.4);border-radius:10px;padding:8px 11px;margin-top:12px}
+#blessPhotoInfo,#blessSize{font-size:.8rem;color:#aebfae;line-height:1.7;margin-top:8px}
+#blessSize b{color:var(--gold2)}
+#blessSize.too-big{color:#ffb3ba}
+.bless-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bless-actions button{flex:1;min-height:2.7rem}
+.bless-actions button[hidden]{display:none}
+@media (max-width:760px){
+  .crow .cname{flex-basis:3.9em;font-size:.88rem}
+  #customModal input[type="color"]{width:48px;height:36px;min-height:36px}
+  .swatch{width:25px;height:25px;min-height:25px}
+}
 </style>
 </head>
 <body>
@@ -816,7 +860,7 @@ input[type="range"].elastic-on{box-shadow:0 0 16px rgba(255,110,199,.55),0 0 26p
   <div class="top-actions">
     <button id="topMusic" aria-label="音乐设置">♪</button>
     <button id="topAlbum" aria-label="打开相册">相册 <span id="albumCount">0</span></button>
-    <button id="topSettings" aria-label="设置">⚙</button>
+    <button id="topSettings" aria-label="定制设置：颜色与粒子数量">⚙</button>
   </div>
 </header>
 
@@ -957,6 +1001,83 @@ input[type="range"].elastic-on{box-shadow:0 0 16px rgba(255,110,199,.55),0 0 26p
       <label style="border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer">另选本机音乐<input type="file" id="musicFile" accept="audio/*" hidden></label>
     </div>
     <p style="font-size:.8rem;color:#aebfae;line-height:1.7">两首曲子由 Web Audio 实时合成八音盒音色；录制时音乐与音效会一同汇入总线，写进导出的视频。</p>
+  </div>
+</div>
+
+<!-- 定制面板：粒子数量 + 树主色 / 点缀色 / 灯光色，实时生效 -->
+<div class="modal" id="customModal">
+  <div class="sheet">
+    <button class="close-x" data-close="customModal">×</button>
+    <h2>定制这棵树</h2>
+    <div class="custom-sec">
+      <h3>粒子数量 <span id="customCountVal"></span></h3>
+      <input type="range" id="customCount" min="4000" max="44000" step="500" value="44000" style="width:100%" aria-label="粒子数量">
+      <div class="count-scale"><span>更流畅</span><span>更茂密</span></div>
+      <p class="cap-note" id="customCapNote"></p>
+    </div>
+    <div class="custom-sec">
+      <h3>颜色</h3>
+      <div class="crow">
+        <span class="cname">树主色<small>树身的绿</small></span>
+        <input type="color" id="customMain" value="#17c964" aria-label="树主色">
+        <span class="swatches" data-for="customMain">
+          <button class="swatch" data-color="#17c964" style="background:#17c964" aria-label="翠绿"></button>
+          <button class="swatch" data-color="#0e9e57" style="background:#0e9e57" aria-label="松绿"></button>
+          <button class="swatch" data-color="#1fa8c9" style="background:#1fa8c9" aria-label="青蓝"></button>
+          <button class="swatch" data-color="#8a5fe0" style="background:#8a5fe0" aria-label="紫罗兰"></button>
+          <button class="swatch" data-color="#d84a7a" style="background:#d84a7a" aria-label="玫红"></button>
+        </span>
+      </div>
+      <div class="crow">
+        <span class="cname">点缀色<small>红果与亮点</small></span>
+        <input type="color" id="customAccent" value="#d84a5a" aria-label="点缀色">
+        <span class="swatches" data-for="customAccent">
+          <button class="swatch" data-color="#d84a5a" style="background:#d84a5a" aria-label="果红"></button>
+          <button class="swatch" data-color="#f28c28" style="background:#f28c28" aria-label="橙"></button>
+          <button class="swatch" data-color="#ff7aa8" style="background:#ff7aa8" aria-label="粉"></button>
+          <button class="swatch" data-color="#a06bff" style="background:#a06bff" aria-label="紫"></button>
+          <button class="swatch" data-color="#7ad0ff" style="background:#7ad0ff" aria-label="冰蓝"></button>
+        </span>
+      </div>
+      <div class="crow">
+        <span class="cname">灯光色<small>灯带与树顶星</small></span>
+        <input type="color" id="customLight" value="#f6c453" aria-label="灯光色">
+        <span class="swatches" data-for="customLight">
+          <button class="swatch" data-color="#f6c453" style="background:#f6c453" aria-label="暖金"></button>
+          <button class="swatch" data-color="#ffe9a8" style="background:#ffe9a8" aria-label="奶油"></button>
+          <button class="swatch" data-color="#ffb3a0" style="background:#ffb3a0" aria-label="玫瑰金"></button>
+          <button class="swatch" data-color="#5eead4" style="background:#5eead4" aria-label="薄荷"></button>
+          <button class="swatch" data-color="#8fb7ff" style="background:#8fb7ff" aria-label="天蓝"></button>
+        </span>
+      </div>
+      <div class="preset-row">
+        <button class="preset-btn" data-preset="classic">经典金绿</button>
+        <button class="preset-btn" data-preset="ice">冰蓝星河</button>
+        <button class="preset-btn" data-preset="rose">粉色心愿</button>
+      </div>
+      <p class="cap-note">颜色改动会实时落到当前场景（圣诞树 / 星河 / 心愿都会跟着变）。</p>
+    </div>
+    <div class="custom-sec" id="blessSec">
+      <h3>祝福导出 · 做成文件送朋友</h3>
+      <p class="cap-note">把现在的粒子数量和三种颜色，连同下面的祝福打包成一个单独的 HTML 文件。朋友打开先看到祝福，点一下就进入按你这套定制长好的树；文件断网也能打开，里面还有「我也要做一棵」可以让他自己改颜色再送出去。</p>
+      <label class="bless-field">祝福对象<small>写给谁，可留空</small>
+        <input type="text" id="blessTo" maxlength="30" placeholder="比如：小明（可留空）" autocomplete="off">
+      </label>
+      <label class="bless-field">祝福语<small>朋友一打开就先看到这句</small>
+        <textarea id="blessText" maxlength="200" placeholder="比如：愿星光照亮你回家的路，圣诞快乐，新的一年顺顺利利。"></textarea>
+      </label>
+      <p id="blessPhotoInfo">正在看看你加了几张照片…</p>
+      <p class="bless-warn">提醒：导出的文件会包含你填写的祝福，以及你选带上的照片（照片只写进这个文件，不会上传到任何地方）。请只把文件发给想分享的人，不要公开发布。</p>
+      <p id="blessSize"></p>
+      <div class="bless-actions">
+        <button id="blessExport" class="primary">导出祝福文件</button>
+        <button id="blessExportNoPhoto" hidden>不带照片导出</button>
+      </div>
+    </div>
+    <div class="custom-actions">
+      <button id="customReset">恢复默认</button>
+      <button class="primary" data-close="customModal">完成</button>
+    </div>
   </div>
 </div>
 
@@ -1120,6 +1241,20 @@ function bell(freq, t, dur = 1.4){
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(musicBus); o.start(t); o.stop(t + dur);
   });}`,
+  custom:{file:"src/app.ts · 定制面板", title:"把这棵树调成你的颜色", code:
+`// 顶栏 ⚙ 打开定制面板：改动实时生效
+panel.count.oninput = () => {
+  drawRange(Math.min(want, deviceCap)); // 超出本机上限自动封顶
+};
+panel.main.oninput = () => {           // 树主色 → 深/中/亮三层
+  deep = main.darken(0.42); bright = main.lerp(white, 0.38);
+  recolor(currentScene);
+};
+panel.light.oninput = () => {          // 灯光色 → 灯带/树顶星/涟漪
+  lightBand.uniforms.uColA.value = light;
+  starTint.copy(light).lerp(white, 0.55);
+};
+reset.onclick = () => apply(defaults); // 一键恢复经典金绿`},
   trail:{file:"src/app.ts · One Drop 彗尾", title:"光点顺着指尖落入暗色玻璃", code:
 `// 一颗单色发光光点跟随指尖，颜色随场景切换
 dot.color = sceneColor();  // 树·金 河·紫 愿·粉
@@ -1878,6 +2013,73 @@ const auroraBeams=[];
     scene.add(m); auroraBeams.push(m);
   }
 }
+/* 极光幕：深蓝夜空上多层流动的绿/青/紫光幕（单次绘制的片段着色器，
+   噪声织出竖直光丝 + 波浪下沿 + 明暗呼吸；没有逐帧 CPU 计算、不加粒子。
+   三层不同深度/速度叠出纵深；场景色调平滑跟随——圣诞树绿青紫、
+   星河偏深蓝、心愿偏粉紫；帧率降级时自动减弱并收层，低内存只留一层。
+   幕布挂在一个随视角缓转的组里，拖动绕树时极光始终在视野上方。） */
+const auroraGroup = new THREE.Group(); scene.add(auroraGroup);
+const auroraLayers = [];
+let auroraT = 0, auroraGlobal = 1, auroraPink = 0, auroraDeep = 0;
+{
+  const AURORA_VERT = `
+    varying vec2 vUv;
+    void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+  const AURORA_FRAG = `
+    varying vec2 vUv;
+    uniform float uTime, uIntensity, uSeed, uPink, uDeep;
+    uniform vec3 uColLow, uColMid, uColHigh;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+    float noise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                 mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+    float fbm(vec2 p){ float v = 0.0; float a = 0.5;
+      for(int k = 0; k < 4; k++){ v += a * noise(p); p = p * 2.03 + vec2(19.7, 7.3); a *= 0.5; }
+      return v; }
+    void main(){
+      vec2 uv = vUv;
+      float t = uTime;
+      // 横向漂移的 warp 让整幅幕布像被高空风吹着缓缓游走
+      float warp = fbm(vec2(uv.x * 3.0 + uSeed * 13.0 + t * 0.11, uSeed * 7.0 - t * 0.05));
+      // 竖直光丝：横向高频、纵向拉长的噪声，随时间侧移，如光帘垂落
+      float rays = fbm(vec2((uv.x + (warp - 0.5) * 0.36) * 24.0 + uSeed * 31.0 - t * 0.16,
+                            uv.y * 1.35 + uSeed * 3.0 + warp * 0.6));
+      rays = pow(clamp(rays, 0.0, 1.0), 1.7);
+      // 幕体：下沿随 warp 起伏成波浪，亮边在下、向上渐渐散开消失
+      float edge = 0.10 + warp * 0.26;
+      float body = smoothstep(edge - 0.05, edge + 0.16, uv.y)
+                 * pow(clamp(1.0 - (uv.y - edge) / 0.88, 0.0, 1.0), 1.8);
+      // 高处第二条淡带，拉开层次
+      float band2 = smoothstep(0.52, 0.78, uv.y) * (1.0 - smoothstep(0.82, 1.0, uv.y));
+      // 明暗呼吸：两组慢正弦错相，亮—暗周期约几十秒，不抢眼
+      float breathe = 0.76 + 0.24 * sin(t * 0.16 + uSeed * 9.0) * sin(t * 0.061 + uSeed * 4.0);
+      float a = (body * (0.30 + 0.95 * rays) + band2 * (0.16 + 0.38 * rays)) * breathe;
+      a *= smoothstep(0.0, 0.15, uv.x) * smoothstep(1.0, 0.85, uv.x);   // 左右两端溶进夜空
+      vec3 col = mix(uColLow, uColMid, smoothstep(edge, edge + 0.42, uv.y));
+      col = mix(col, uColHigh, smoothstep(0.48, 0.95, uv.y));
+      col = mix(col, vec3(0.30, 0.42, 1.0), uDeep * 0.38 * smoothstep(0.2, 0.9, uv.y));        // 星河：压向深蓝
+      col = mix(col, vec3(1.0, 0.42, 0.72), uPink * (0.25 + 0.75 * smoothstep(0.15, 0.85, uv.y))); // 心愿：染粉紫
+      gl_FragColor = vec4(col * (a * uIntensity * 1.35), 1.0);
+    }`;
+  const defs = [
+    { w:190, h:30, x:-8,  y:22, z:-58, rz: .05, seed:0.0, spd:1.0,  int:.55, low:0x2bff9e, mid:0x2fd6c8, high:0x8a5cff },
+    { w:160, h:23, x:14,  y:25, z:-50, rz:-.09, seed:1.7, spd:0.72, int:.42, low:0x25f2b0, mid:0x3fa7ff, high:0xa06bff },
+    { w:210, h:34, x:-20, y:27, z:-66, rz: .13, seed:3.4, spd:0.5,  int:.30, low:0x37e08a, mid:0x37c8b4, high:0x6a5cff }
+  ];
+  const nLayers = LOW_MEM ? 1 : (isMobile ? 2 : 3);
+  for (let i = 0; i < nLayers; i++){ const d = defs[i];
+    const mat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+      side:THREE.DoubleSide, fog:false,
+      uniforms:{ uTime:{value:0}, uIntensity:{value:d.int}, uSeed:{value:d.seed}, uPink:{value:0}, uDeep:{value:0},
+        uColLow:{value:new THREE.Color(d.low)}, uColMid:{value:new THREE.Color(d.mid)}, uColHigh:{value:new THREE.Color(d.high)} },
+      vertexShader:AURORA_VERT, fragmentShader:AURORA_FRAG });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(d.w, d.h), mat);
+    m.position.set(d.x, d.y, d.z); m.rotation.z = d.rz;
+    m.renderOrder = -1; m.frustumCulled = false;
+    m.userData = { spd:d.spd, baseInt:d.int };
+    auroraGroup.add(m); auroraLayers.push(m);
+  }
+}
 /* 地面金色粒子椭圆光盘：落星的落点 */
 let goldDisc=null, goldDiscMat=null, goldDust=null;
 {
@@ -2035,7 +2237,10 @@ function recolorForScene(name){
       const c=treeColor(t, aRf[i]||0); aCol.set([c.r,c.g,c.b], i*3);
     }
   } else {
-    for(let i=0;i<COUNT;i++){ const c=pickSceneColor(name); aCol.set([c.r,c.g,c.b], i*3); }
+    /* 定制色同样落到星河/心愿：约一成粒子用点缀色、约一成用灯光色，其余保持场景原调 */
+    for(let i=0;i<COUNT;i++){ const r=Math.random();
+      const c= r<.10? _tcBerry : (r<.22? _tcGold : pickSceneColor(name));
+      aCol.set([c.r,c.g,c.b], i*3); }
   }
   pGeo.getAttribute("aCol").needsUpdate=true;
 }
@@ -2115,6 +2320,25 @@ const pMat=new THREE.ShaderMaterial({
     }`
 });
 const points=new THREE.Points(pGeo,pMat); points.frustumCulled=false; scene.add(points);
+
+/* ---------------- 定制面板 · 状态（颜色 / 粒子数量） ----------------
+   粒子缓冲按 COUNT 一次建满，可见数量只靠 drawRange 调节，不重建几何：
+   拖动滑杆零分配、零卡顿。HARD_CAP 是本机性能封顶（低内存设备再降一档），
+   动态清晰度降级时 _qualityFactor 会在此基础上继续收，取三者最小值。 */
+const CUSTOM_DEFAULTS={count:COUNT, main:"#17c964", accent:"#d84a5a", light:"#f6c453"};
+const HARD_CAP = LOW_MEM? Math.floor(COUNT*.7) : COUNT;
+let customState={count:CUSTOM_DEFAULTS.count, main:CUSTOM_DEFAULTS.main, accent:CUSTOM_DEFAULTS.accent, light:CUSTOM_DEFAULTS.light};
+let _qualityFactor=1;
+function effectiveCount(){ return Math.max(500, Math.floor(Math.min(customState.count, HARD_CAP)*_qualityFactor)); }
+function applyParticleDraw(){ try{ pGeo.setDrawRange(0, effectiveCount()); }catch(e){} }
+/* 树色三层由主色派生：深 = 主色压暗、中 = 主色、亮 = 主色提亮；
+   点缀色接管红果位，灯光色接管金光点位与枝尖描边（_tcGold/_tcBerry 即这两位） */
+const _white=new THREE.Color(0xffffff);
+function applyCustomTreeColors(){
+  const m=new THREE.Color(customState.main);
+  _tcMid.copy(m); _tcDeep.copy(m).multiplyScalar(.42); _tcBright.copy(m).lerp(_white,.38);
+  _tcBerry.set(customState.accent); _tcGold.set(customState.light);
+}
 
 /* 树顶星 + 螺旋灯带 */
 function starMesh(r, color){
@@ -2229,6 +2453,8 @@ const sparkSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:_haloTex,color:
 sparkSprite.renderOrder=25; topStarGroup.add(sparkSprite);
 let starReveal=0, starFade=1, sparkT=-1, sparkWait=2.5+Math.random()*3, sparkX=0, sparkDir=1;
 const REDUCED_MOTION = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+/* 定制灯光色给树顶星的色调（向白混合保住亮度，只移色相）；定制面板会改它 */
+const _starTint=new THREE.Color(0xffffff);
 function updateTopStar(t, dt){
   const target = curScene==="tree" ? 1 : 0;
   starFade += (target-starFade)*Math.min(1, dt*2.8);
@@ -2243,7 +2469,7 @@ function updateTopStar(t, dt){
   topStarGroup.position.y = 10.05 + Math.sin(t*.9)*.05*sway;
   topStar.scale.setScalar(3.0*starReveal*breathe*(0.90+0.18*tw));
   topStar.material.opacity = Math.min(1, a*(0.80+0.34*tw));
-  topStar.material.color.setScalar(0.90+0.30*tw);
+  topStar.material.color.copy(_starTint).multiplyScalar(0.90+0.30*tw);
   topStar.material.rotation = (Math.sin(t*.55)*.07 + Math.sin(t*.23+1.2)*.03)*sway;
   flareSprite.scale.setScalar(8.4*starReveal*(0.80+0.40*tw)*breathe);
   flareSprite.material.opacity = a*(0.10+0.52*tw*tw);
@@ -2274,7 +2500,8 @@ lightGeo.setAttribute("aPhase", new THREE.BufferAttribute(new Float32Array(light
 lightGeo.setAttribute("aSpeed", new THREE.BufferAttribute(new Float32Array(lightSpeed),1));
 const lightMat=new THREE.ShaderMaterial({
   transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
-  uniforms:{ uTime:{value:0}, uOpacity:{value:0}, uPixel:{value:renderer.getPixelRatio()} },
+  uniforms:{ uTime:{value:0}, uOpacity:{value:0}, uPixel:{value:renderer.getPixelRatio()},
+    uColA:{value:new THREE.Color(0xf6ad61)}, uColB:{value:new THREE.Color(0xfadca3)} },
   vertexShader:`
     attribute float aSize; attribute float aPhase; attribute float aSpeed;
     uniform float uTime, uPixel;
@@ -2288,13 +2515,13 @@ const lightMat=new THREE.ShaderMaterial({
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader:`
-    uniform float uOpacity;
+    uniform float uOpacity; uniform vec3 uColA; uniform vec3 uColB;
     varying float vTw;
     void main(){
       vec2 uv = gl_PointCoord - 0.5; float d = length(uv) * 2.0;
       float core = smoothstep(0.36, 0.0, d);
       float halo = smoothstep(1.0, 0.0, d); halo *= halo * 0.35;
-      vec3 col = mix(vec3(1.0, 0.72, 0.38), vec3(1.0, 0.88, 0.60), vTw);
+      vec3 col = mix(uColA, uColB, vTw);
       gl_FragColor = vec4(col * (0.8 + core * 0.7), (core + halo) * vTw * uOpacity);
     }`
 });
@@ -2606,7 +2833,7 @@ let lastUserAct=0, autoMode=false, autoIdx=-1, autoTimer=null, autoHoldTimer=nul
 function autoShowBlocked(){
   if (!entered || curScene!=="tree" || introT>=0) return true;
   if (viewIdx>=0 || recorder || document.hidden) return true;
-  return ["#albumDrawer","#postcardModal","#cardGallery","#musicModal"].some(s=>{ const el=$(s); return el && el.classList.contains("open"); });
+  return ["#albumDrawer","#postcardModal","#cardGallery","#musicModal","#customModal"].some(s=>{ const el=$(s); return el && el.classList.contains("open"); });
 }
 function scheduleAutoShow(delay, force){
   clearTimeout(autoTimer);
@@ -3208,6 +3435,381 @@ $("#tbFire").addEventListener("click",launchFirework);
 $("#tbFireDock").addEventListener("click",launchFirework);
 $("#tbGift").addEventListener("click",summonGift);
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$("#"+b.dataset.close).classList.remove("open")));
+
+/* ---------------- 定制面板（顶栏 ⚙ 打开） ----------------
+   颜色与粒子数量改动实时生效，只存本次打开期间（页面重开回到默认）。
+   粒子数量走 drawRange 不重建缓冲；颜色拖动时重染色用 rAF 节流合并。 */
+const _fmtN=n=>Math.round(n).toLocaleString("en-US");
+let _recolorQueued=false;
+function queueRecolor(){ if(_recolorQueued) return; _recolorQueued=true;
+  requestAnimationFrame(()=>{ _recolorQueued=false; try{ recolorForScene(curScene); }catch(e){} }); }
+function refreshCustomUI(){
+  const s=$("#customCount"); if(s){ s.max=COUNT; s.value=customState.count; }
+  const v=$("#customCountVal"); if(v) v.textContent=_fmtN(customState.count)+" 粒";
+  const note=$("#customCapNote");
+  if (note){ const eff=effectiveCount();
+    note.textContent = eff<customState.count
+      ? "本机性能保护：已自动封顶，实际显示约 "+_fmtN(eff)+" 粒（低内存设备 / 流畅优先）。"
+      : (isMobile? "本机上限 "+_fmtN(COUNT)+" 粒；粒子越多越耗电，也更容易掉帧。"
+                 : "本机上限 "+_fmtN(COUNT)+" 粒。"); }
+  ["Main","Accent","Light"].forEach(k=>{ const inp=$("#custom"+k); if(inp) inp.value=customState[k.toLowerCase()]; });
+  document.querySelectorAll("#customModal .swatches").forEach(g=>{
+    const cur=customState[g.dataset.for.replace("custom","").toLowerCase()];
+    g.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("on", b.dataset.color.toLowerCase()===String(cur).toLowerCase()));
+  });
+}
+function applyCustom(){
+  applyCustomTreeColors();
+  const lc=new THREE.Color(customState.light);
+  try{ lightMat.uniforms.uColA.value.copy(lc).multiplyScalar(.88);
+       lightMat.uniforms.uColB.value.copy(lc).lerp(_white,.45); }catch(e){}
+  try{ ripple.material.color.copy(lc); ripple2.material.color.copy(lc).lerp(_white,.35); }catch(e){}
+  try{ fallStar.material.color.copy(lc).lerp(_white,.3); }catch(e){}
+  try{ _starTint.copy(lc).lerp(_white,.55);
+       flareSprite.material.color.copy(lc).lerp(_white,.45);
+       haloSprite.material.color.copy(lc).lerp(_white,.45);
+       sparkSprite.material.color.copy(lc); }catch(e){}
+  try{ goldDust.material.color.copy(lc).lerp(_white,.35); }catch(e){}
+  applyParticleDraw();
+  queueRecolor();
+  refreshCustomUI();
+}
+$("#customCount").addEventListener("input",e=>{ customState.count=+e.target.value; applyParticleDraw(); refreshCustomUI(); });
+["Main","Accent","Light"].forEach(k=>{ const inp=$("#custom"+k);
+  if(inp) inp.addEventListener("input",()=>{ customState[k.toLowerCase()]=inp.value; applyCustom(); }); });
+document.querySelectorAll("#customModal .swatch").forEach(b=>b.addEventListener("click",()=>{
+  const g=b.closest(".swatches"); if(!g) return;
+  const inp=$("#"+g.dataset.for);
+  if(inp) inp.value=b.dataset.color;
+  customState[g.dataset.for.replace("custom","").toLowerCase()]=b.dataset.color;
+  applyCustom();
+}));
+const CUSTOM_PRESETS={
+  classic:{main:"#17c964",accent:"#d84a5a",light:"#f6c453"},
+  ice:{main:"#1fa8c9",accent:"#a06bff",light:"#8fb7ff"},
+  rose:{main:"#d84a7a",accent:"#ff7aa8",light:"#ffb3c9"}
+};
+document.querySelectorAll("#customModal .preset-btn").forEach(b=>b.addEventListener("click",()=>{
+  const p=CUSTOM_PRESETS[b.dataset.preset]; if(!p) return;
+  customState.main=p.main; customState.accent=p.accent; customState.light=p.light;
+  applyCustom(); toast("已换上「"+b.textContent.trim()+"」配色。");
+}));
+$("#customReset").addEventListener("click",()=>{
+  customState={count:CUSTOM_DEFAULTS.count, main:CUSTOM_DEFAULTS.main, accent:CUSTOM_DEFAULTS.accent, light:CUSTOM_DEFAULTS.light};
+  applyCustom(); toast("已恢复默认：经典金绿，粒子按本机上限拉满。");
+});
+applyCustom();
+
+/* ---------------- 祝福导出（定制面板内） ----------------
+   把当前定制（粒子数量 / 主色 / 点缀色 / 灯光色）+ 祝福对象 + 祝福语
+   + 用户自己加的照片（压缩后）打包成一个独立 HTML 文件下载。
+   导出文件自带一个轻量 Canvas 树渲染器（按导出的颜色与粒子数生成、
+   含八音盒、飘雪、照片相册与「我也要做一棵」再导出），不引用任何
+   外部资源，断网可开；照片只写进下载的文件，不经过任何上传。 */
+const BLESS_DEFAULT_TEXT="愿星光照亮你回家的路，圣诞快乐，新的一年顺顺利利。";
+const BLESS_MAX_BYTES=12*1048576, BLESS_WARN_BYTES=8*1048576;
+let _blessCache=null; // {key, urls:[dataURL], bytes}
+function blessUserImgs(){ return photos.filter(p=>p.kind==="user" && p.imgEl && (p.imgEl.src||"")); }
+function blessCacheKey(){ const u=blessUserImgs(); return u.length+"|"+u.map(p=>(p.imgEl.src||"").length).join(","); }
+function compressOnePhoto(img){
+  return new Promise(resolve=>{
+    try{
+      const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+      if(!w||!h){ resolve(null); return; }
+      const draw=(max,q)=>{
+        const r=Math.min(1, max/Math.max(w,h));
+        const cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(w*r)); cv.height=Math.max(1,Math.round(h*r));
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+        return cv.toDataURL("image/jpeg",q);
+      };
+      let url=draw(900,.82);
+      if (url.length>950000) url=draw(640,.72);   // 单张仍太大就再压一档
+      if (url.length>950000) url=draw(480,.62);
+      resolve(url);
+    }catch(e){ resolve(null); }
+  });
+}
+async function getBlessPhotos(){
+  const key=blessCacheKey();
+  if (_blessCache && _blessCache.key===key) return _blessCache;
+  const imgs=blessUserImgs(), urls=[];
+  for (const p of imgs){ const u=await compressOnePhoto(p.imgEl); if(u) urls.push(u); }
+  const bytes=urls.reduce((s,u)=>s+Math.floor(u.length*.76),0);
+  _blessCache={key, urls, bytes};
+  return _blessCache;
+}
+function fmtBytes(b){ return b>=1048576? (b/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(b/1024))+" KB"; }
+async function refreshBlessUI(){
+  const info=$("#blessPhotoInfo"), sizeEl=$("#blessSize"), noBtn=$("#blessExportNoPhoto");
+  if(!info) return;
+  const n=blessUserImgs().length;
+  if(!n){ info.textContent="你还没加自己的照片：这份祝福只带定制和祝福语。想带照片，先关掉面板点右侧「＋ 加照片」挂上树，再回来导出。";
+    sizeEl.innerHTML="预计文件大小：约 <b>"+fmtBytes(70*1024)+"</b>（不带照片）";
+    sizeEl.classList.remove("too-big"); if(noBtn) noBtn.hidden=true; return; }
+  info.textContent="你加了 "+n+" 张照片，正在估算压缩后的大小…";
+  const got=await getBlessPhotos();
+  const total=70*1024+got.bytes;
+  info.textContent="你加了 "+n+" 张照片，导出时会带上它们（已自动压缩成长边不超过 900 的 JPG，画质够看、文件不大）。";
+  if (total>BLESS_MAX_BYTES){
+    sizeEl.innerHTML="预计文件大小：约 <b>"+fmtBytes(total)+"</b> —— 太大了，微信/邮件发送容易失败。请改用「不带照片导出」，或删掉几张照片再试。";
+    sizeEl.classList.add("too-big");
+  } else if (total>BLESS_WARN_BYTES){
+    sizeEl.innerHTML="预计文件大小：约 <b>"+fmtBytes(total)+"</b> —— 有点大，发送会慢一些；想小一点可以选「不带照片导出」。";
+    sizeEl.classList.remove("too-big");
+  } else {
+    sizeEl.innerHTML="预计文件大小：约 <b>"+fmtBytes(total)+"</b>（含 "+got.urls.length+" 张照片）";
+    sizeEl.classList.remove("too-big");
+  }
+  if(noBtn) noBtn.hidden=false;
+}
+function buildBlessingHTML(cfg){
+  const json=JSON.stringify(cfg).replace(/</g,"\\u003c");
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>送给你的一棵圣诞树</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#030816;color:#f5ecd7;font-family:"Noto Serif SC",serif;overflow:hidden}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+.top{position:fixed;top:0;left:0;right:0;text-align:center;padding:16px 12px 0;pointer-events:none;z-index:5}
+.top .script{font-size:clamp(1.9rem,6vw,3rem);color:#ffe9a8;text-shadow:0 0 18px rgba(255,205,90,.7);font-style:italic}
+.top .sub{font-size:.6rem;letter-spacing:.4em;color:#c8d6c2;margin-top:2px}
+#gate{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,20,.55);transition:opacity .7s}
+#gate.gone{opacity:0;pointer-events:none}
+.card{max-width:460px;width:100%;text-align:center;background:rgba(7,17,32,.88);border:1px solid rgba(243,212,137,.45);border-radius:20px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.card .k{font-size:.78rem;letter-spacing:.34em;color:#9fb6c9}
+.card h1{font-size:1.5rem;margin:.45em 0 .1em;color:#fff3cf}
+.card .to{font-size:1.05rem;color:#f3d489;margin:.2em 0 0}
+.card .wish{font-size:1.02rem;line-height:1.85;color:#eef3e2;margin:1em 0 .4em;white-space:pre-wrap;word-break:break-word}
+.card .meta{font-size:.78rem;color:#aebfae;line-height:1.7}
+#enterBtn{margin-top:18px;background:#fff6dc;color:#33270a;border:1px solid #fff6dc;border-radius:999px;padding:12px 30px;font-size:1rem;font-weight:700;cursor:pointer;min-height:48px;font-family:inherit}
+#banner{position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:6;max-width:min(330px,72vw);background:rgba(7,17,32,.8);border:1px solid rgba(243,212,137,.35);border-radius:14px;padding:10px 14px;font-size:.85rem;line-height:1.65;display:none}
+#banner.on{display:block}#banner b{color:#f3d489}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:8;display:none;gap:4px;background:rgba(7,16,30,.78);border:1px solid rgba(243,212,137,.35);border-radius:999px;padding:5px;max-width:96vw;flex-wrap:wrap;justify-content:center}
+#dock.on{display:flex}
+#dock button{border:1px solid transparent;background:transparent;color:#dde5d5;border-radius:999px;padding:8px 13px;font-size:.88rem;min-height:2.4rem;cursor:pointer;font-family:inherit;white-space:nowrap}
+#dock button.active{background:#fff6dc;color:#33270a;font-weight:700}
+.modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(3,8,14,.6);padding:14px}
+.modal.open{display:flex}
+.sheet{background:#0a1a2c;border:1px solid rgba(243,212,137,.4);border-radius:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+.sheet h2{margin:.1em 0 .6em;font-size:1.12rem;color:#fff3cf}
+.sheet label{display:block;margin-top:11px;font-size:.9rem}
+.sheet input[type="text"],.sheet textarea{width:100%;margin-top:6px;background:#0b1e30;color:#f5ecd7;border:1px solid rgba(243,212,137,.35);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:.95rem;line-height:1.55}
+.sheet textarea{resize:vertical;min-height:4.4em}
+.sheet input[type="color"]{width:52px;height:38px;padding:2px;border:1px solid rgba(243,212,137,.45);border-radius:10px;background:#081424;cursor:pointer;vertical-align:middle}
+.sheet .row{display:flex;align-items:center;gap:9px;margin-top:10px;flex-wrap:wrap}
+.sheet button{border:1px solid rgba(243,212,137,.35);background:#17334d;color:#f5ecd7;border-radius:10px;padding:9px 15px;cursor:pointer;font-family:inherit;min-height:2.6rem}
+.sheet button.primary{background:#fff6dc;color:#33270a;font-weight:700;border-color:#fff6dc}
+.sheet .note{font-size:.78rem;color:#aebfae;line-height:1.7}
+.sheet .warn{font-size:.8rem;line-height:1.7;color:#ffd9a8;background:rgba(120,70,10,.22);border:1px solid rgba(246,196,83,.4);border-radius:10px;padding:8px 11px;margin-top:12px}
+.x{float:right;background:none!important;border:none!important;font-size:1.3rem;color:#fff3cf;padding:4px 10px}
+#albumGrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+#albumGrid figure{margin:0;background:#fdfaf2;border-radius:4px;padding:6px 6px 4px;width:calc((100% - 20px)/3)}
+#albumGrid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#albumGrid figcaption{color:#333;font-size:.7rem;text-align:center;padding:4px 1px}
+#bigImg{width:100%;border-radius:8px;display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><div class="script">Merry Christmas</div><div class="sub">STARDUST · MEMORIES · WARM LIGHT</div></div>
+<div id="gate"><div class="card">
+<div class="k">收到一份圣诞祝福</div>
+<h1>一棵为你长好的圣诞树</h1>
+<p class="to" id="gateTo"></p>
+<p class="wish" id="gateWish"></p>
+<p class="meta" id="gateMeta"></p>
+<button id="enterBtn">打开这棵树 ✦</button>
+</div></div>
+<div id="banner"></div>
+<div id="dock">
+<button id="dSnow" class="active">❄ 飘雪</button>
+<button id="dMusic">♪ 八音盒</button>
+<button id="dAlbum" style="display:none">▦ 照片</button>
+<button id="dMake">✎ 我也要做一棵</button>
+</div>
+<div class="modal" id="maker"><div class="sheet">
+<button class="x" id="mClose">×</button>
+<h2>做一棵你自己的圣诞树</h2>
+<p class="note">改颜色、粒子数量和祝福，点最下面按钮就能下载一份新的祝福文件，接着送给下一个人。</p>
+<div class="row"><span style="flex:0 0 4.4em">树主色</span><input type="color" id="mMain"></div>
+<div class="row"><span style="flex:0 0 4.4em">点缀色</span><input type="color" id="mAccent"></div>
+<div class="row"><span style="flex:0 0 4.4em">灯光色</span><input type="color" id="mLight"></div>
+<label>粒子数量 <b id="mCountVal"></b><input type="range" id="mCount" min="4000" max="44000" step="500" style="width:100%"></label>
+<label>祝福对象（可留空）<input type="text" id="mTo" maxlength="30"></label>
+<label>祝福语<textarea id="mText" maxlength="200"></textarea></label>
+<p class="warn" id="mWarn">提醒：下载的文件会带上这份祝福里的照片（如果有），请只发给想分享的人。</p>
+<div class="row"><button class="primary" id="mExport" style="flex:1">下载我做的祝福文件</button></div>
+</div></div>
+<div class="modal" id="album"><div class="sheet">
+<button class="x" id="aClose">×</button>
+<h2>挂在树上的照片</h2>
+<div id="albumGrid"></div>
+</div></div>
+<div class="modal" id="big"><div class="sheet" style="max-width:440px">
+<button class="x" id="bClose">×</button>
+<img id="bigImg" alt="照片大图">
+</div></div>
+<script type="application/json" id="cfgJson">${json}<\/script>
+<script>
+"use strict";
+var cfg={count:22000,main:"#17c964",accent:"#d84a5a",light:"#f6c453",to:"",text:"",photos:[]};
+try{ cfg=JSON.parse(document.getElementById("cfgJson").textContent)||cfg; }catch(e){}
+function $(s){ return document.querySelector(s); }
+function shade(hex,f){ var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  if(f<1){ r=Math.round(r*f); g=Math.round(g*f); b=Math.round(b*f); }
+  else { r=Math.round(r+(255-r)*(f-1)); g=Math.round(g+(255-g)*(f-1)); b=Math.round(b+(255-b)*(f-1)); }
+  return "rgb("+r+","+g+","+b+")"; }
+$("#gateTo").textContent = cfg.to? "给 "+cfg.to : "";
+$("#gateWish").textContent = cfg.text||"";
+$("#gateMeta").textContent = "这棵树用了 "+Number(cfg.count).toLocaleString("en-US")+" 粒星光，按送你的人选的颜色长成。"+(cfg.photos&&cfg.photos.length? "树上还挂着 "+cfg.photos.length+" 张照片，进树后点「照片」就能看。" : "");
+var cv=$("#c"), ctx=cv.getContext("2d"), W=0,H=0,DPR=1;
+function resize(){ DPR=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+addEventListener("resize",resize); resize();
+var pts=[];
+function buildTree(){
+  pts=[]; var renderN=Math.min(cfg.count, innerWidth<760? 9000:14000);
+  var mainShades=[shade(cfg.main,.45),shade(cfg.main,.7),shade(cfg.main,1),shade(cfg.main,1.35)];
+  for(var i=0;i<renderN;i++){
+    var t=Math.pow(Math.random(),.82), layer=Math.floor(t*7), lt=(layer+Math.random()*.92)/7;
+    var ang=Math.random()*Math.PI*2, rad=(1-lt)*3.25*(.72+Math.random()*.34);
+    var roll=Math.random(), col;
+    if(roll<.14) col=cfg.accent; else if(roll<.32) col=cfg.light; else col=mainShades[i%4];
+    pts.push({x:Math.cos(ang)*rad, y:lt*9+.35, z:Math.sin(ang)*rad, c:col, ph:Math.random()*7, sp:.6+Math.random()*1.8, s:.8+Math.random()*1.5});
+  }
+}
+buildTree();
+var flakes=[]; for(var i=0;i<90;i++) flakes.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*1.9,s:.12+Math.random()*.3,dr:Math.random()*7});
+var snowOn=true, rot=.6, targetRot=.6, dragging=false, lastX=0;
+cv.addEventListener("pointerdown",function(e){ dragging=true; lastX=e.clientX; });
+addEventListener("pointermove",function(e){ if(!dragging) return; targetRot+=(e.clientX-lastX)*.006; lastX=e.clientX; });
+addEventListener("pointerup",function(){ dragging=false; });
+function drawStar(cx,cy,R,color,alpha){ ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=color; ctx.beginPath();
+  for(var i=0;i<10;i++){ var a=-Math.PI/2+i*Math.PI/5, r=i%2? R*.45:R, x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r; i? ctx.lineTo(x,y):ctx.moveTo(x,y); }
+  ctx.closePath(); ctx.fill(); ctx.restore(); }
+var t0=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  var t=(now-t0)/1000; if(!dragging) targetRot+=.0016; rot+=(targetRot-rot)*.06;
+  ctx.clearRect(0,0,W,H);
+  var g=ctx.createRadialGradient(W/2,H*.98,10,W/2,H*.98,W*.55);
+  g.addColorStop(0,"rgba(60,120,80,.20)"); g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  var cx=W/2, baseY=H*.9, scaleH=(H*.74)/9.4, scaleW=Math.min(W*.13, scaleH*1.15), f=13;
+  var cosA=Math.cos(rot), sinA=Math.sin(rot);
+  ctx.globalCompositeOperation="lighter";
+  for(var i=0;i<pts.length;i++){ var p=pts[i];
+    var x=p.x*cosA-p.z*sinA, z=p.x*sinA+p.z*cosA+14;
+    var sc=f/z, sx=cx+x*scaleW*sc*2.2, sy=baseY-p.y*scaleH*sc*1.35;
+    if(sx<-8||sx>W+8||sy<-8||sy>H+8) continue;
+    var tw=.55+.45*Math.sin(t*p.sp+p.ph);
+    ctx.globalAlpha=.35+.65*tw; ctx.fillStyle=p.c;
+    var r=p.s*sc*(0.8+0.4*tw); ctx.beginPath(); ctx.arc(sx,sy,Math.max(.5,r),0,7); ctx.fill();
+  }
+  ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  var starTw=.8+.14*Math.sin(t*2.17+.8)+.06*Math.sin(t*3.83+2.1);
+  drawStar(cx, baseY-9.55*scaleH*1.02, 15*starTw+6, shade(cfg.light,1.25), .95);
+  drawStar(cx, baseY-9.55*scaleH*1.02, 30*starTw+10, cfg.light, .18);
+  if(snowOn){ ctx.fillStyle="#eaf2ff";
+    for(var j=0;j<flakes.length;j++){ var fl=flakes[j]; fl.y+=fl.s/600; fl.x+=Math.sin(t+fl.dr)*.00012;
+      if(fl.y>1){ fl.y=-.02; fl.x=Math.random(); }
+      ctx.globalAlpha=.35+.4*Math.sin(t*1.3+fl.dr); ctx.beginPath(); ctx.arc(fl.x*W, fl.y*H, fl.r, 0, 7); ctx.fill(); }
+    ctx.globalAlpha=1; }
+}
+requestAnimationFrame(frame);
+$("#enterBtn").addEventListener("click",function(){
+  $("#gate").classList.add("gone"); $("#dock").classList.add("on");
+  var b=$("#banner"); b.innerHTML=""; var bold=document.createElement("b"); bold.textContent=cfg.to? "给 "+cfg.to+"：" : "祝福：";
+  b.appendChild(bold); b.appendChild(document.createTextNode(cfg.text||"")); b.classList.add("on");
+  if(cfg.photos&&cfg.photos.length) $("#dAlbum").style.display="";
+  playMusic();
+});
+$("#dSnow").addEventListener("click",function(){ snowOn=!snowOn; this.classList.toggle("active",snowOn); });
+/* 八音盒：Web Audio 合成铃音，循环《铃儿响叮当》片段 */
+var AC=null, musicOn=false, musicTimer=0, noteIdx=0;
+var NOTES={E:659.25,G:783.99,C:523.25,D:587.33,F:698.46,A:880,B:987.77};
+var SONG=["E","E","E",null,"E","E","E",null,"E","G","C","D","E",null,"F","F","F","F","F","E","E","E","E","D","D","E","D",null,"G",null];
+function bell(fr,when){ [1,2.76,5.4].forEach(function(m,i){ var o=AC.createOscillator(), gn=AC.createGain();
+  o.frequency.value=fr*m; gn.gain.setValueAtTime(.16/(i+1),when); gn.gain.exponentialRampToValueAtTime(.0001,when+1.1);
+  o.connect(gn); gn.connect(AC.destination); o.start(when); o.stop(when+1.15); }); }
+function schedule(){ if(!musicOn) return; var n=SONG[noteIdx%SONG.length]; noteIdx++;
+  if(n&&AC) bell(NOTES[n], AC.currentTime+.02); musicTimer=setTimeout(schedule, 300); }
+function playMusic(){ if(musicOn) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.resume)AC.resume(); }catch(e){ return; }
+  musicOn=true; $("#dMusic").classList.add("active"); schedule(); }
+function stopMusic(){ musicOn=false; clearTimeout(musicTimer); $("#dMusic").classList.remove("active"); }
+$("#dMusic").addEventListener("click",function(){ musicOn? stopMusic() : playMusic(); });
+/* 照片相册 */
+$("#dAlbum").addEventListener("click",function(){
+  var grid=$("#albumGrid"); grid.innerHTML="";
+  (cfg.photos||[]).forEach(function(u,i){ var fig=document.createElement("figure");
+    var img=document.createElement("img"); img.src=u; img.alt="挂在树上的照片";
+    var cap=document.createElement("figcaption"); cap.textContent="我们的圣诞回忆";
+    fig.appendChild(img); fig.appendChild(cap);
+    fig.addEventListener("click",function(){ $("#bigImg").src=u; $("#big").classList.add("open"); });
+    grid.appendChild(fig); });
+  $("#album").classList.add("open");
+});
+$("#aClose").addEventListener("click",function(){ $("#album").classList.remove("open"); });
+$("#bClose").addEventListener("click",function(){ $("#big").classList.remove("open"); });
+/* 我也要做一棵：改定制与祝福，再下载一份新的独立文件 */
+function fillMaker(){ $("#mMain").value=cfg.main; $("#mAccent").value=cfg.accent; $("#mLight").value=cfg.light;
+  $("#mCount").value=cfg.count; $("#mCountVal").textContent=Number(cfg.count).toLocaleString("en-US")+" 粒";
+  $("#mTo").value=cfg.to||""; $("#mText").value=cfg.text||"";
+  $("#mWarn").style.display=(cfg.photos&&cfg.photos.length)? "":"none"; }
+$("#dMake").addEventListener("click",function(){ fillMaker(); $("#maker").classList.add("open"); });
+$("#mClose").addEventListener("click",function(){ $("#maker").classList.remove("open"); });
+$("#mCount").addEventListener("input",function(){ $("#mCountVal").textContent=Number(this.value).toLocaleString("en-US")+" 粒"; });
+["mMain","mAccent","mLight"].forEach(function(id){ document.getElementById(id).addEventListener("input",function(){
+  cfg.main=$("#mMain").value; cfg.accent=$("#mAccent").value; cfg.light=$("#mLight").value; buildTree(); }); });
+$("#mExport").addEventListener("click",function(){
+  cfg.count=+$("#mCount").value; cfg.main=$("#mMain").value; cfg.accent=$("#mAccent").value; cfg.light=$("#mLight").value;
+  cfg.to=$("#mTo").value.trim(); cfg.text=$("#mText").value.trim();
+  document.getElementById("cfgJson").textContent=JSON.stringify(cfg).replace(/</g,"\\u003c");
+  $("#gateTo").textContent=cfg.to? "给 "+cfg.to : ""; $("#gateWish").textContent=cfg.text||"";
+  $("#maker").classList.remove("open"); $("#album").classList.remove("open"); $("#big").classList.remove("open");
+  $("#gate").classList.remove("gone"); $("#dock").classList.remove("on"); $("#banner").classList.remove("on");
+  var html="<!doctype html>\\n"+document.documentElement.outerHTML;
+  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="圣诞祝福-圣诞树.html"; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+});
+<\/script>
+</body>
+</html>`;
+}
+async function doBlessExport(withPhotos){
+  const btn=$("#blessExport"); if(btn) btn.disabled=true;
+  showDots("正在打包祝福文件");
+  try{
+    let urls=[];
+    if (withPhotos){ const got=await getBlessPhotos(); urls=got.urls; }
+    const to=($("#blessTo").value||"").trim();
+    const text=($("#blessText").value||"").trim()||BLESS_DEFAULT_TEXT;
+    const cfg={count:customState.count, main:customState.main, accent:customState.accent, light:customState.light, to, text, photos:urls};
+    const html=buildBlessingHTML(cfg);
+    const blob=new Blob([html],{type:"text/html;charset=utf-8"});
+    if (withPhotos && blob.size>BLESS_MAX_BYTES){
+      toast("打包出来有 "+fmtBytes(blob.size)+"，太大了：微信和邮件发送很容易失败。已取消这次导出，请点「不带照片导出」，或删掉几张照片再试。",6500);
+      return;
+    }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download=(to? "圣诞祝福-给"+to+".html" : "圣诞祝福-叶落凡尘圣诞树.html"); a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast(withPhotos
+      ? "祝福文件已下载（约 "+fmtBytes(blob.size)+"，含 "+urls.length+" 张照片）：把这个文件发给朋友就行，断网也能打开。记得只发给想分享的人。"
+      : "祝福文件已下载（约 "+fmtBytes(blob.size)+"，不带照片）：把这个文件发给朋友就行，断网也能打开。", 5600);
+  }catch(err){
+    toast("导出没成功，再试一次；还不行就先用「不带照片导出」。",4500);
+  }finally{ hideDots(); if(btn) btn.disabled=false; }
+}
+$("#blessExport").addEventListener("click",()=>doBlessExport(blessUserImgs().length>0));
+$("#blessExportNoPhoto").addEventListener("click",()=>doBlessExport(false));
+$("#topSettings").addEventListener("click",()=>{ refreshBlessUI(); });
 $("#songJingle").addEventListener("click",function(){ AudioSys.song="jingle"; AudioSys.pause(); AudioSys.play();
   this.classList.add("primary"); $("#songWish").classList.remove("primary"); toast("八音盒：《铃儿响叮当》"); });
 $("#songWish").addEventListener("click",function(){ AudioSys.song="wish"; AudioSys.pause(); AudioSys.play();
@@ -3378,7 +3980,7 @@ $("#tbCam").addEventListener("click",()=>toggleCamera(false));
 
 /* 顶栏入口 + 底部缩放 */
 $("#topMusic").addEventListener("click",()=>{ $("#musicModal").classList.add("open"); showCode("music"); });
-$("#topSettings").addEventListener("click",()=>{ $("#musicModal").classList.add("open"); showCode("music"); });
+$("#topSettings").addEventListener("click",()=>{ $("#customModal").classList.add("open"); showCode("custom"); refreshCustomUI(); });
 $("#topAlbum").addEventListener("click",()=>{ $("#albumDrawer").classList.toggle("open"); renderAlbum(); });
 $("#zoomIn").addEventListener("click",()=>{ targetDist=Math.max(7,targetDist-1.8); });
 $("#zoomOut").addEventListener("click",()=>{ targetDist=Math.min(26,targetDist+1.8); });
@@ -3488,7 +4090,7 @@ addEventListener("keydown",e=>{
   else if (k==="0") targetDist=DEF_DIST;
   else if (k==="escape"){ closePhoto(); $("#postcardModal").classList.remove("open");
     $("#cardGallery").classList.remove("open");
-    $("#albumDrawer").classList.remove("open"); $("#musicModal").classList.remove("open"); }
+    $("#albumDrawer").classList.remove("open"); $("#musicModal").classList.remove("open"); $("#customModal").classList.remove("open"); }
   else if (k==="arrowleft" && viewIdx>=0) $("#pvPrev").click();
   else if (k==="arrowright" && viewIdx>=0) $("#pvNext").click();
 });
@@ -3535,8 +4137,8 @@ function animateFrame(){
     const fps=_fpsN/Math.max(t-_fpsCheckT,.001); _fpsN=0; _fpsCheckT=t;
     if (fps<27 && _qualityLevel<3){ _qualityLevel++;
       if (_qualityLevel===1){ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); }
-      else if (_qualityLevel===2){ renderer.setPixelRatio(1.2); pGeo.setDrawRange(0, Math.floor(COUNT*.78)); document.body.classList.add("perf-lite"); }
-      else { renderer.setPixelRatio(1); pGeo.setDrawRange(0, Math.floor(COUNT*.6)); document.body.classList.add("perf-lite"); }
+      else if (_qualityLevel===2){ renderer.setPixelRatio(1.2); _qualityFactor=.78; applyParticleDraw(); document.body.classList.add("perf-lite"); }
+      else { renderer.setPixelRatio(1); _qualityFactor=.6; applyParticleDraw(); document.body.classList.add("perf-lite"); }
       pMat.uniforms.uPixel.value=renderer.getPixelRatio();
       lightMat.uniforms.uPixel.value=renderer.getPixelRatio();
       topDustMat.uniforms.uPixel.value=renderer.getPixelRatio();
@@ -3546,6 +4148,25 @@ function animateFrame(){
   pMat.uniforms.uTime.value=t;
   // 极光光束呼吸 + 金色光盘缓转 + 流星
   auroraBeams.forEach(b=>{ b.material.opacity=b.userData.base*(0.72+0.42*Math.sin(t*.32+b.userData.phase)); });
+  // 极光幕：自有慢时钟（切后台时主循环停帧，时钟不跳变）；色调随场景平滑过渡，
+  // 强度随动态降级档位收敛——3 档只留主层且大幅减弱，低内存再打八折
+  auroraT += dt * (REDUCED_MOTION ? .3 : 1);
+  { const pinkT = curScene==="wish" ? .85 : 0, deepT = curScene==="galaxy" ? 1 : 0;
+    auroraPink += (pinkT - auroraPink) * Math.min(1, dt * 1.4);
+    auroraDeep += (deepT - auroraDeep) * Math.min(1, dt * 1.4);
+    let gT = curScene==="galaxy" ? .8 : 1;
+    if (_qualityLevel>=3) gT *= .34; else if (_qualityLevel===2) gT *= .5; else if (_qualityLevel===1) gT *= .75;
+    if (LOW_MEM) gT *= .8;
+    auroraGlobal += (gT - auroraGlobal) * Math.min(1, dt * 1.2);
+    auroraGroup.rotation.y = rotY * .9;
+    for (let i=0;i<auroraLayers.length;i++){ const m=auroraLayers[i];
+      m.visible = !(_qualityLevel>=3 && i>0);
+      const u=m.material.uniforms;
+      u.uTime.value = auroraT * m.userData.spd;
+      u.uIntensity.value = m.userData.baseInt * auroraGlobal;
+      u.uPink.value = auroraPink; u.uDeep.value = auroraDeep;
+    }
+  }
   if (goldDisc){ goldDisc.rotation.y=t*.05; goldDiscMat.opacity=.78+.16*Math.sin(t*1.6); }
   if (goldDust){ goldDust.rotation.y=-t*.021; goldDust.material.opacity=.42+.16*Math.sin(t*.7); }
   meteorTimer-=dt;
